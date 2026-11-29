@@ -96,7 +96,7 @@
           <input type="hidden" id="order-ref" name="order_ref" value="">
           <input type="hidden" id="order-summary" name="order_summary" value="">
           <h3 class="form-title">Place your order</h3>
-          <p class="sum-note">Ordering is open and every item listed is in stock. Item prices are in USD. Send your order now — no payment is taken on this page. We confirm the final total, including shipping and any applicable taxes, by email, usually within a day, with payment instructions. You only pay after that confirmation.</p>
+          <p class="sum-note">Ordering is open and every item listed is in stock. Item prices are in USD. Send your order now — no payment is taken on this page. We confirm the final total, including shipping, by email, usually within a day, with payment instructions. Any tax or import duty is not included in that total and stays your responsibility — see <a href="terms.html">Terms, Taxes and duties</a>. You only pay after that confirmation.</p>
           <label class="field"><span>Full name *</span><input type="text" name="name" required autocomplete="name"></label>
           <label class="field"><span>Email *</span><input type="email" name="email" required autocomplete="email"></label>
           <label class="field"><span>Phone (optional)</span><input type="tel" name="phone" autocomplete="tel"></label>
@@ -111,6 +111,7 @@
             </select>
           </label>
           <label class="field"><span>Notes (optional)</span><textarea name="notes" rows="3"></textarea></label>
+          <p class="sum-note">If a wallet is connected above, its address is sent with your order so we can match your USDC payment to this order — see the <a href="privacy.html">Privacy Policy</a>.</p>
           <p id="order-status" role="status" aria-live="polite"></p>
           <button class="btn-capsule" type="submit">Place order — pay after confirmation</button>
         </form>
