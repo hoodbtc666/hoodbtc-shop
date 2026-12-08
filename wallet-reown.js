@@ -6,9 +6,13 @@ const emit = (name, detail) => window.dispatchEvent(detail === undefined
 let modal = null;
 let connected = false;
 let loading = false;
+/* Self-hosted wallet modules (security fix SH-H1): the Reown AppKit bundle is
+   served from this origin only (reown-appkit.vendor.js — bundled from
+   @reown/appkit@1.8.24 + @reown/appkit-adapter-ethers@1.8.24, the exact
+   versions previously loaded from jsDelivr/esm.sh), so no third-party CDN
+   script ever executes on a page that displays the payment address. */
 const imports = [
-  ["https://cdn.jsdelivr.net/npm/@reown/appkit@1.8.24/+esm", "https://cdn.jsdelivr.net/npm/@reown/appkit-adapter-ethers@1.8.24/+esm", "https://cdn.jsdelivr.net/npm/@reown/appkit@1.8.24/networks/+esm"],
-  ["https://esm.sh/@reown/appkit@1.8.24?bundle", "https://esm.sh/@reown/appkit-adapter-ethers@1.8.24?bundle", "https://esm.sh/@reown/appkit@1.8.24/networks?bundle"]
+  ["./reown-appkit.vendor.js"]
 ];
 function withTimeout(promise, ms) {
   let timer;
@@ -19,12 +23,12 @@ async function init() {
   loading = true;
   for (const urls of imports) {
     try {
-      const [appkit, adapter, networks] = await withTimeout(Promise.all(urls.map(url => import(/* @vite-ignore */ url))), 11000);
-      if (!appkit.createAppKit || !adapter.EthersAdapter || !networks.base) throw new Error("Incomplete wallet modules");
-      modal = appkit.createAppKit({
-        adapters: [new adapter.EthersAdapter()],
-        networks: [networks.base],
-        defaultNetwork: networks.base,
+      const [vendor] = await withTimeout(Promise.all(urls.map(url => import(/* @vite-ignore */ url))), 11000);
+      if (!vendor.createAppKit || !vendor.EthersAdapter || !vendor.base) throw new Error("Incomplete wallet modules");
+      modal = vendor.createAppKit({
+        adapters: [new vendor.EthersAdapter()],
+        networks: [vendor.base],
+        defaultNetwork: vendor.base,
         projectId,
         metadata: {
           name: "HOODBTC Shop",
@@ -42,7 +46,7 @@ async function init() {
       loading = false;
       return;
     } catch (error) {
-      console.warn("HOODBTC wallet provider failed, trying alternate source:", error);
+      console.warn("HOODBTC wallet provider failed:", error);
     }
   }
   loading = false;
