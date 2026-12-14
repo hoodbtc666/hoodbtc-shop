@@ -371,3 +371,54 @@
   renderCartPage();
   wireOrderForm();
 })();
+
+/* ---------- Night water: never a player ----------
+   The background water video is gated in style.css (invisible until it
+   plays) so a blocked autoplay can never surface iOS's native play
+   button; the animated water layer beneath it carries the motion in the
+   meantime. This block reveals the video the moment it is really
+   playing, and gives it the one thing iOS asks for when autoplay is
+   refused — a first user gesture — after which the real video takes
+   over. */
+(function () {
+  function initNightWater() {
+    var v = document.getElementById('night-water-video');
+    if (!v) return;
+    var layer = document.getElementById('night-water-motion');
+    v.muted = true;
+    function reveal() {
+      v.classList.add('nw-on');
+      if (layer) layer.style.visibility = 'hidden';
+    }
+    function conceal() {
+      v.classList.remove('nw-on');
+      if (layer) layer.style.visibility = '';
+    }
+    v.addEventListener('playing', reveal);
+    v.addEventListener('error', conceal, true);
+    /* If playback began before these listeners attached, the 'playing'
+       event is already gone — reveal from the evidence of flowing
+       frames. A refused autoplay leaves the video paused at 0, so this
+       can never reveal a blocked video. */
+    if (!v.paused && v.currentTime > 0) reveal();
+    function kick() {
+      if (!v.paused) return;
+      try {
+        var p = v.play();
+        if (p && p.catch) p.catch(function () { /* still blocked: the animated layer keeps moving */ });
+      } catch (e) { /* still blocked: the animated layer keeps moving */ }
+    }
+    kick();
+    ['pointerdown', 'touchstart', 'scroll'].forEach(function (type) {
+      window.addEventListener(type, kick, { once: true, passive: true });
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) kick();
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initNightWater, { once: true });
+  } else {
+    initNightWater();
+  }
+})();

@@ -50,6 +50,45 @@ a:hover { color: var(--green); }
   display: block; object-fit: cover;
   z-index: 0; pointer-events: none;
 }
+
+/* The background water must never present player UI. When iOS blocks
+   autoplay (Low Power Mode, data saver) it overlays a native play button
+   on the paused video — hide that affordance entirely. No effect while
+   the video plays. */
+#night-water-video::-webkit-media-controls-panel,
+#night-water-video::-webkit-media-controls-overlay-play-button,
+#night-water-video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
+
+/* Moving water under-layer + reveal-on-playing gate: the video's own
+   frames as an animated WebP beneath the video (over its still poster
+   frame) — what a visitor sees until the real video is actually playing,
+   including when iOS blocks autoplay, so the water moves on every phone
+   and no paused-player UI can ever appear. */
+#night-water-motion {
+  position: fixed; inset: 0;
+  z-index: 0; pointer-events: none;
+  background-color: #020607;
+  background-image: url("assets/hoodbtc-water-loop.webp"), url("assets/hoodbtc-water-poster.jpg");
+  background-position: center, center;
+  background-size: cover, cover;
+  background-repeat: no-repeat, no-repeat;
+}
+
+/* The video starts fully invisible and shop.js reveals it (the .nw-on
+   class) only once it is really playing. A video that has not played yet
+   renders nothing at all — the native iOS start-playback button is part
+   of the element's own rendering, so it cannot outlive the element
+   being invisible. */
+#night-water-video.nw-gated {
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.45s ease;
+}
+#night-water-video.nw-gated.nw-on {
+  opacity: 1; visibility: visible;
+}
 .water-shade {
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background: radial-gradient(120% 90% at 50% 0%, rgba(2,6,7,0) 40%, rgba(2,6,7,0.45) 100%);
